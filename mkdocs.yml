@@ -68,6 +68,7 @@ nav:
     - Google SecOps:
       - SIEM/Google-SecOps/index.md
       - UDM: SIEM/Google-SecOps/udm.md
+      - Campos chave-valor no UDM: SIEM/Google-SecOps/udm-campos-chave-valor.md
       - Regras YARA-L: SIEM/Google-SecOps/yara-l.md
       - Ingestão de dados: SIEM/Google-SecOps/ingestao.md
   - Logs:
