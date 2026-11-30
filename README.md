@@ -6,7 +6,7 @@
 
 **Base de conhecimento de defesa cibernética (Blue Team) em português.**
 
-Notas práticas sobre SIEM, logs e redes, escritas para serem consultadas no meio de uma investigação.
+Notas práticas sobre SIEM, logs e redes, escritas para serem consultadas.
 
 [**Acessar o site**](https://0x107u5.github.io/BlueBird/) ·
 [Blog](https://0x107u5.github.io/BlueBird/blog/)
