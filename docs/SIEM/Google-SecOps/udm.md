@@ -182,7 +182,7 @@ Uma comparação com um campo repetido é verdadeira quando **pelo menos um** it
 | `security_result.action = "ALLOW"` | Encontra | O outro resultado permitiu |
 | `principal.ip != "192.0.2.15"` | Encontra | O segundo IP é diferente, e isso basta |
 
-A última linha é a que mais confunde (e vale conferir na sua instância, porque o comportamento do `!=` em listas já mudou entre versões). Se você quer eventos em que **nenhum** IP é `192.0.2.15`, negue a igualdade:
+A última linha é a que mais confunde (teste na sua instância antes de usar o `!=` com listas numa regra). Se você quer eventos em que **nenhum** IP é `192.0.2.15`, negue a igualdade:
 
 ```text title="Nenhum IP igual a 192.0.2.15"
 NOT principal.ip = "192.0.2.15"
