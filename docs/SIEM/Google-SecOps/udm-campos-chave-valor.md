@@ -190,11 +190,6 @@ Com a sintaxe de mapa, a chave e o valor são comparados no mesmo par, e o event
 security_result.detection_fields["acao_proxy"] = "permitido"
 ```
 
-### Outras armadilhas
-
-- **Chave renomeada pelo parser:** uma atualização do parser pode renomear ou mover a chave, e a regra para de disparar sem erro nenhum.
-- **Busca lenta:** filtrar só por `additional.fields` varre muito dado. Combine com `metadata.log_type` ou `metadata.event_type` para reduzir o volume antes.
-
 ## Referências
 
 - [Google SecOps: lista de campos UDM](https://cloud.google.com/chronicle/docs/reference/udm-field-list)
