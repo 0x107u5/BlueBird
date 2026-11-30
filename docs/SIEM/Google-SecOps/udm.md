@@ -1,5 +1,5 @@
 ---
-description: O que é o UDM do Google SecOps, a estrutura de um evento, os campos mais usados, campos repetidos e campos chave-valor.
+description: O que é o UDM do Google SecOps, a estrutura de um evento, os campos mais usados, campos repetidos, enums e campos chave-valor.
 tags:
   - google-secops
   - udm
@@ -210,6 +210,67 @@ all $e.principal.ip != "203.0.113.10"
 ```
 
 Quando você atribui um campo repetido a uma variável (`$ip = $e.principal.ip`), a regra avalia o evento uma vez para cada item da lista. Um evento com dois IPs pode cair em dois grupos diferentes no `match`.
+
+## Campos enum
+
+Alguns campos do UDM não aceitam texto livre. Eles só aceitam valores de uma **lista fechada**, definida pelo próprio UDM. São os campos *enum* (de *enumeration*). O `metadata.event_type` é o exemplo mais conhecido: ele só pode ser `USER_LOGIN`, `PROCESS_LAUNCH`, `NETWORK_CONNECTION` ou outro valor da lista, nunca "login" ou "logon".
+
+É isso que permite comparar fontes diferentes. Um firewall escreve `deny`, outro `drop`, outro `blocked`, mas no UDM todos viram `BLOCK` em `security_result.action`.
+
+Os enums que você mais vai usar:
+
+| Campo | Alguns valores possíveis |
+|-------|--------------------------|
+| `metadata.event_type` | `USER_LOGIN`, `PROCESS_LAUNCH`, `NETWORK_CONNECTION`, `NETWORK_HTTP`, `NETWORK_DNS`, `FILE_CREATION`, `GENERIC_EVENT` |
+| `security_result.action` | `ALLOW`, `BLOCK`, `QUARANTINE`, `ALLOW_WITH_MODIFICATION`, `UNKNOWN_ACTION` |
+| `security_result.severity` | `INFORMATIONAL`, `LOW`, `MEDIUM`, `HIGH`, `CRITICAL`, `UNKNOWN_SEVERITY` |
+| `network.direction` | `INBOUND`, `OUTBOUND`, `BROADCAST`, `UNKNOWN_DIRECTION` |
+| `network.ip_protocol` | `TCP`, `UDP`, `ICMP`, `UNKNOWN_IP_PROTOCOL` |
+| `network.application_protocol` | `HTTP`, `HTTPS`, `DNS`, `SSH`, `RDP`, `SMB` |
+| `principal.platform`, `target.platform` | `WINDOWS`, `LINUX`, `MAC` |
+
+Quase todo enum tem um valor de "não sei" (`UNKNOWN_ACTION`, `UNKNOWN_SEVERITY`, `EVENTTYPE_UNSPECIFIED`). Ele aparece quando o parser não conseguiu mapear o valor original.
+
+### O valor original não se perde
+
+Como o enum só guarda o valor padronizado, o UDM tem campos de texto livre ao lado para guardar o que o produto escreveu. Um firewall registrou um bloqueio com severidade `warn`:
+
+```json title="Log bruto (trecho)"
+{ "src": "192.0.2.15", "dst": "203.0.113.80", "action": "deny", "level": "warn" }
+```
+
+No UDM, `action` e `severity` recebem o valor da lista, e os campos `*_details` guardam o texto original:
+
+```json title="Evento UDM (trecho)" hl_lines="3 4 5 6"
+{
+  "security_result": [{
+    "action": ["BLOCK"],
+    "action_details": "deny",
+    "severity": "MEDIUM",
+    "severity_details": "warn"
+  }]
+}
+```
+
+Busque pelo enum quando quiser cobrir todas as fontes, e pelo campo `*_details` quando precisar do valor exato de um produto.
+
+### Buscando em campos enum
+
+O valor tem que ser **exatamente** um dos valores da lista, em maiúsculas:
+
+```text title="Certo"
+security_result.action = "BLOCK"
+AND network.direction = "OUTBOUND"
+```
+
+```text title="Errado: não são valores do enum"
+security_result.action = "deny"
+AND network.direction = "saida"
+```
+
+A segunda busca não traz nada, porque nenhum evento tem `deny` em `security_result.action`. Quando não souber os valores possíveis, consulte a [lista de campos UDM](https://cloud.google.com/chronicle/docs/reference/udm-field-list), que traz todos os valores de cada enum.
+
+O mesmo vale para o parser: se ele tentar gravar num enum um valor que não está na lista, a normalização do evento falha. Por isso o parser sempre converte o valor original (`deny` vira `BLOCK`) antes de gravar.
 
 ## Campos chave-valor
 
