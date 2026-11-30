@@ -9,7 +9,7 @@ tags:
 
 Resumo de 1 a 2 frases: o que é e por que importa para a defesa.
 
-<!-- Opcional, para notas longas. Apague se não usar. -->
+<!-- Obrigatório: 3 a 5 fatos para quem está com pressa. O detalhe vem nas seções abaixo. -->
 !!! abstract "Resumo rápido"
     - Fato-chave 1
     - Fato-chave 2

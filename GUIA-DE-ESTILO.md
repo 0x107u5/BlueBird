@@ -51,7 +51,7 @@ tags:
 
 Resumo de 1 a 2 frases: o que é e por que importa para a defesa.
 
-!!! abstract "Resumo rápido"        # opcional, para notas longas
+!!! abstract "Resumo rápido"        # obrigatório: o essencial para quem está com pressa
     - Fato-chave 1
     - Fato-chave 2
 
@@ -65,6 +65,8 @@ Resumo de 1 a 2 frases: o que é e por que importa para a defesa.
 ```
 
 Regras do formato:
+
+- **Resumo no topo, detalhe embaixo.** O resumo e a caixa "Resumo rápido" bastam para quem está no meio de uma investigação. As seções seguintes explicam com calma, para quem quer estudar o assunto.
 
 - **Front matter:** `description` (uma frase) e `tags` (2 a 5, em minúsculas, sem acento, com hífen: `google-secops`, `autenticacao`). Tags ligam páginas e posts sobre o mesmo assunto.
 - **Exemplo** sempre com um dado concreto: um log, um evento, uma saída de comando. Explicação sem exemplo não é nota.
@@ -84,7 +86,7 @@ Use no máximo 3 por página, cada tipo com um papel fixo:
 
 | Tipo | Quando usar | Título padrão |
 |------|-------------|---------------|
-| `abstract` | Resumo rápido no topo de notas longas | "Resumo rápido" |
+| `abstract` | Resumo rápido no topo (obrigatório em toda nota) | "Resumo rápido" |
 | `tip` | Atalho ou dica prática | "Dica" |
 | `note` | Complemento que não cabe no texto | "Observação" |
 | `warning` | Armadilha, falso positivo, algo não testado | "Atenção" |
@@ -139,7 +141,7 @@ Nunca publique dados reais de clientes ou do trabalho. Antes de colar um log, tr
 
 ## 9. Checklist antes de publicar
 
-- [ ] Título claro e resumo de 1 a 2 frases no topo
+- [ ] Título claro, resumo de 1 a 2 frases e caixa "Resumo rápido" no topo
 - [ ] Front matter com `description` e `tags`
 - [ ] Pelo menos um exemplo concreto
 - [ ] Campos, IDs e comandos em `código`
