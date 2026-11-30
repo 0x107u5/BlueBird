@@ -42,8 +42,7 @@ Os campos chave-valor que você mais vai encontrar:
 | `security_result.detection_fields` | Detalhes da detecção (nome da política, assinatura) |
 | `security_result.rule_labels` | Metadados da regra que gerou o resultado |
 
-!!! note "Observação"
-    Os campos `principal.labels` e `target.labels` (direto no substantivo) ainda aparecem em parsers antigos, mas a documentação recomenda usar `labels` dentro de `attribute`.
+Os campos `principal.labels` e `target.labels` (direto no substantivo) ainda aparecem em parsers antigos, mas a documentação recomenda usar `labels` dentro de `attribute`.
 
 ## Exemplo
 
@@ -59,20 +58,50 @@ Um log de proxy traz o campo `categoria_url`, que não tem campo UDM equivalente
 }
 ```
 
-No evento UDM, cada valor vira um par dentro de `additional.fields`. Repare que o valor é tipado (`stringValue`):
+No evento UDM, cada valor vira um par com `key` e `value` dentro de `additional.fields`. Repare que em `additional.fields` o valor é tipado (`string_value`):
 
-```json title="Evento UDM (trecho)" hl_lines="5 6 7 8"
+```json title="Evento UDM (trecho)" hl_lines="6 7 10 11"
 {
   "principal": { "ip": ["192.0.2.15"], "user": { "userid": "joao.silva" } },
   "target": { "url": "http://downloads.example.com/arquivo.zip" },
   "additional": {
-    "fields": {
-      "categoria_url": { "stringValue": "Compartilhamento de arquivos" },
-      "politica_id": { "stringValue": "POL-0042" }
-    }
+    "fields": [
+      { "key": "categoria_url",
+        "value": { "string_value": "Compartilhamento de arquivos" } },
+
+      { "key": "politica_id",
+        "value": { "string_value": "POL-0042" } }
+    ]
   }
 }
 ```
+
+Nos campos do tipo `Label`, como `security_result.detection_fields`, o par também tem `key` e `value`, mas o `value` já é texto direto, sem tipo:
+
+```json title="Evento UDM (trecho)" hl_lines="4 5"
+{
+  "security_result": [{
+    "detection_fields": [
+      { "key": "politica_id", "value": "POL-0042" },
+      { "key": "acao_proxy", "value": "permitido" }
+    ]
+  }]
+}
+```
+
+Na visualização do evento no Google SecOps, os mesmos dados aparecem achatados, um par por linha:
+
+```text title="Visualização do evento (trecho)"
+additional.fields.key                       categoria_url
+additional.fields.value.string_value        Compartilhamento de arquivos
+additional.fields.key                       politica_id
+additional.fields.value.string_value        POL-0042
+security_result.detection_fields.key        politica_id
+security_result.detection_fields.value      POL-0042
+```
+
+!!! tip "Dica"
+    Na busca e nas regras, você não precisa escrever `.key` e `.value`: `additional.fields["politica_id"] = "POL-0042"` já procura a chave e compara o valor do mesmo par.
 
 No parser, o par é montado num objeto temporário e depois anexado ao campo com `merge`:
 
