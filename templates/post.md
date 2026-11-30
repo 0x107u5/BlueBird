@@ -3,7 +3,7 @@ date: AAAA-MM-DD
 authors:
   - 0x107u5
 categories:
-  - SIEM            # opções: Avisos, SIEM, Google SecOps, Logs, Redes
+  - SIEM            # opções: Avisos, SIEM, Google SecOps, Logs, Redes, Writeups
 tags:
   - exemplo
 slug: titulo-do-post

@@ -7,7 +7,8 @@ Modelos prontos ficam em `templates/`:
 | Arquivo | Para quê |
 |---------|----------|
 | `templates/pagina.md` | Nota técnica de referência (SIEM, Logs, Redes) |
-| `templates/post.md` | Post datado do blog (write-up, caso, novidade) |
+| `templates/post.md` | Post datado do blog (caso, novidade, dica) |
+| `templates/writeup.md` | Write-up de laboratório, CTF ou caso investigado (seção Writeups do blog) |
 | `templates/exemplo-nota.md` | Uma nota completa seguindo este guia, para consulta |
 
 ## 1. Tom e voz
@@ -79,6 +80,16 @@ Regras do formato:
   !!! info "Em construção"
       Esta página ainda está sendo escrita.
   ```
+
+### Write-ups
+
+Write-ups são posts do blog com a categoria `Writeups`, que os coloca na seção **Blog → Writeups** do menu. Comece pelo `templates/writeup.md`. Ele segue a mesma lógica da nota técnica (resumo no topo, detalhe embaixo), com seções próprias para uma investigação:
+
+- **Resumo de 1 a 2 frases antes do `<!-- more -->`**: é o que aparece na listagem do blog.
+- **"Resumo rápido" logo depois**, com plataforma, cenário, técnicas do MITRE ATT&CK, fontes de dados e a lição principal.
+- **Aviso de spoiler** (`!!! warning`) em CTFs e laboratórios públicos.
+- **Investigação** em passos (`###`), na ordem em que você fez, explicando o raciocínio antes de cada consulta.
+- **Detecção** no fim: todo write-up deve deixar pelo menos uma busca ou regra para pegar o comportamento de novo.
 
 ## 5. Admonitions
 
