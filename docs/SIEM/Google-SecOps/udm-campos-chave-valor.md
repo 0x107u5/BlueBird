@@ -101,7 +101,7 @@ security_result.detection_fields.value      POL-0042
 ```
 
 !!! tip "Dica"
-    Na busca e nas regras, você não precisa escrever `.key` e `.value`: `additional.fields["politica_id"] = "POL-0042"` já procura a chave e compara o valor do mesmo par.
+    Na busca e nas regras, use `additional.fields["politica_id"] = "POL-0042"` em vez de comparar `.key` e `.value` separados. A seção [Armadilhas](#comparar-key-e-value-separados) mostra por quê.
 
 No parser, o par é montado num objeto temporário e depois anexado ao campo com `merge`:
 
@@ -166,7 +166,40 @@ mutate {
 
 ## Armadilhas e falsos positivos
 
-- **`.key` e `.value` separados:** em listas de `Label`, a condição `labels.key = "a" AND labels.value = "b"` pode casar a chave de um par com o valor de outro par. Use `labels["a"] = "b"`.
+### Comparar `.key` e `.value` separados
+
+Um campo chave-valor guarda **vários pares** no mesmo evento. Quando você compara `.key` e `.value` em condições separadas, cada condição pode ser atendida por um par diferente.
+
+Veja este evento, com dois pares em `security_result.detection_fields`:
+
+```json title="Evento UDM (trecho)" hl_lines="4 5"
+{
+  "security_result": [{
+    "detection_fields": [
+      { "key": "acao_proxy", "value": "bloqueado" },
+      { "key": "usuario_vip", "value": "permitido" }
+    ]
+  }]
+}
+```
+
+Você quer achar acessos **permitidos** pelo proxy e escreve a busca assim:
+
+```text title="Busca errada"
+security_result.detection_fields.key = "acao_proxy"
+AND security_result.detection_fields.value = "permitido"
+```
+
+O evento acima aparece no resultado, mesmo tendo sido bloqueado. A chave `acao_proxy` existe (no primeiro par) e o valor `permitido` existe (no segundo par), então as duas condições são verdadeiras, mas em pares diferentes.
+
+Com a sintaxe de mapa, a chave e o valor são comparados no mesmo par, e o evento não aparece:
+
+```text title="Busca certa"
+security_result.detection_fields["acao_proxy"] = "permitido"
+```
+
+### Outras armadilhas
+
 - **Chave renomeada pelo parser:** uma atualização do parser pode renomear ou mover a chave, e a regra para de disparar sem erro nenhum.
 - **Busca lenta:** filtrar só por `additional.fields` varre muito dado. Combine com `metadata.log_type` ou `metadata.event_type` para reduzir o volume antes.
 
