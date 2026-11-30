@@ -27,7 +27,7 @@ O BlueBird reúne conteúdo de referência para analistas de SOC e profissionais
 | **SIEM** | Conceitos e guias por plataforma, começando pelo Google SecOps (UDM, YARA-L, ingestão) |
 | **Logs** | Fontes de log do Windows, Linux e rede, e o que olhar em cada uma |
 | **Redes** | Referência rápida de IPv4 e portas |
-| **Blog** | Write-ups, casos investigados e novidades |
+| **Blog** | Write-ups (com seção própria), casos investigados e novidades |
 
 ## Prévia
 
@@ -86,9 +86,9 @@ Para gerar a versão estática, igual à publicada, rode `zensical build`. O res
 │   ├── SIEM/             # Conceitos de SIEM e Google SecOps
 │   ├── Logs/             # Windows, Linux e rede
 │   ├── Redes/            # IPv4 e portas
-│   ├── blog/posts/       # Posts do blog
+│   ├── blog/posts/       # Posts do blog (inclusive write-ups)
 │   └── assets/           # Logo e imagens
-├── templates/            # Modelos de nota e de post
+├── templates/            # Modelos de nota, post e write-up
 ├── GUIA-DE-ESTILO.md     # Padrão de escrita das notas
 └── mkdocs.yml            # Configuração do site e menu
 ```

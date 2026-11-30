@@ -40,6 +40,7 @@ plugins:
         - Google SecOps
         - Logs
         - Redes
+        - Writeups
   - tags
 
 markdown_extensions:
@@ -63,6 +64,7 @@ nav:
   - Início: index.md
   - Blog:
     - blog/index.md
+    - Writeups: blog/category/writeups.md
   - SIEM:
     - SIEM/index.md
     - Google SecOps:
