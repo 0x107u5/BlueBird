@@ -1,5 +1,5 @@
 ---
-description: O que é o UDM do Google SecOps, a estrutura de um evento e os campos mais usados.
+description: O que é o UDM do Google SecOps, a estrutura de um evento, os campos mais usados, campos repetidos e campos chave-valor.
 tags:
   - google-secops
   - udm
@@ -137,6 +137,79 @@ Os mesmos subcampos valem para `principal`, `target` e os outros substantivos:
 | `security_result.severity` | Severidade: `LOW`, `MEDIUM`, `HIGH`, `CRITICAL` |
 | `security_result.rule_name` | Regra ou assinatura que disparou |
 | `security_result.summary` | Descrição curta do resultado |
+
+## Campos repetidos (repeated fields)
+
+Alguns campos do UDM guardam **uma lista de valores**, e não um valor só. São os *repeated fields*. Um host pode ter vários IPs, um usuário vários e-mails, uma consulta DNS várias respostas e um evento vários resultados de segurança.
+
+Os mais comuns:
+
+| Campo | Por que é uma lista |
+|-------|---------------------|
+| `principal.ip`, `target.ip` (e os outros substantivos) | Um host pode ter mais de um IP |
+| `principal.mac`, `target.mac` | Uma máquina pode ter mais de uma placa de rede |
+| `principal.user.email_addresses` | Um usuário pode ter mais de um e-mail |
+| `network.dns.questions`, `network.dns.answers` | Uma consulta DNS pode ter várias perguntas e respostas |
+| `security_result` | Mais de um produto ou regra pode avaliar o mesmo evento |
+| `security_result.action` | Um resultado pode ter mais de uma ação |
+| `intermediary`, `about` | Pode haver vários proxies ou entidades citadas |
+| `additional.fields` e os campos `labels` | Guardam vários pares chave-valor |
+
+No JSON do evento, um campo repetido aparece entre colchetes. Este evento tem dois IPs em `principal.ip` e dois resultados em `security_result`:
+
+```json title="Evento UDM (trecho)" hl_lines="3 7 8"
+{
+  "principal": {
+    "ip": ["192.0.2.15", "198.51.100.7"],
+    "hostname": "WS-FIN-01"
+  },
+  "security_result": [
+    { "action": ["ALLOW"], "rule_name": "Proxy - categoria permitida" },
+    { "action": ["BLOCK"], "rule_name": "DLP - arquivo confidencial" }
+  ]
+}
+```
+
+### Como a busca trata uma lista
+
+Uma comparação com um campo repetido é verdadeira quando **pelo menos um** item da lista atende. Para o evento acima:
+
+| Busca | Resultado | Por quê |
+|-------|-----------|---------|
+| `principal.ip = "192.0.2.15"` | Encontra | O primeiro IP é igual |
+| `principal.ip = "198.51.100.7"` | Encontra | O segundo IP é igual |
+| `security_result.action = "BLOCK"` | Encontra | Um dos resultados bloqueou |
+| `security_result.action = "ALLOW"` | Encontra | O outro resultado permitiu |
+| `principal.ip != "192.0.2.15"` | Encontra | O segundo IP é diferente, e isso basta |
+
+A última linha é a que mais confunde (e vale conferir na sua instância, porque o comportamento do `!=` em listas já mudou entre versões). Se você quer eventos em que **nenhum** IP é `192.0.2.15`, negue a igualdade:
+
+```text title="Nenhum IP igual a 192.0.2.15"
+NOT principal.ip = "192.0.2.15"
+```
+
+Outra consequência: duas condições sobre a mesma lista podem ser atendidas por itens diferentes. A busca abaixo encontra o evento, mesmo sem nenhum resultado que seja ao mesmo tempo `BLOCK` e da regra de proxy:
+
+```text title="Condições casando em itens diferentes"
+security_result.action = "BLOCK"
+AND security_result.rule_name = "Proxy - categoria permitida"
+```
+
+É o mesmo problema que aparece nos campos chave-valor, explicado em [Armadilha: comparar `.key` e `.value` separados](#armadilha-comparar-key-e-value-separados).
+
+### Campos repetidos em regras YARA-L
+
+Em YARA-L você pode deixar explícito se a condição vale para algum item ou para todos, com `any` e `all`:
+
+```text title="any e all em YARA-L"
+// Algum IP do principal é 192.0.2.15
+any $e.principal.ip = "192.0.2.15"
+
+// Nenhum IP do principal é o do servidor de backup
+all $e.principal.ip != "203.0.113.10"
+```
+
+Quando você atribui um campo repetido a uma variável (`$ip = $e.principal.ip`), a regra avalia o evento uma vez para cada item da lista. Um evento com dois IPs pode cair em dois grupos diferentes no `match`.
 
 ## Campos chave-valor
 
