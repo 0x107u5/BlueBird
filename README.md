@@ -1,107 +1,102 @@
-# 🛡️ BlueBird
+<div align="center">
 
-Um site dedicado ao compartilhamento de conhecimentos, ferramentas, boas práticas e recursos voltados à defesa cibernética (Blue Team). Ideal para profissionais de segurança da informação, SOC analysts, e entusiastas que desejam fortalecer sua postura defensiva.  
-Para acessar https://0x107u5.github.io/BlueBird/
-O site é gerado com [Zensical](https://zensical.org), a partir do `mkdocs.yml` e dos arquivos em `docs/`.
+<img src="docs/assets/arara.svg" alt="Logo do BlueBird" width="96">
 
-## 🔍 Sobre o Projeto
+# BlueBird
 
-Este projeto tem como objetivo centralizar e organizar conteúdos relevantes para o dia a dia de profissionais de defesa cibernética. O site traz tutoriais, checklists, ferramentas, indicadores de compromisso (IOCs), referências de hardening, scripts úteis e muito mais.
+**Base de conhecimento de defesa cibernética (Blue Team) em português.**
 
-## 🚀 Como Rodar o Projeto Localmente
+Notas práticas sobre SIEM, logs e redes, escritas para serem consultadas no meio de uma investigação.
+
+[**Acessar o site**](https://0x107u5.github.io/BlueBird/) ·
+[Blog](https://0x107u5.github.io/BlueBird/blog/)
+
+[![Deploy](https://github.com/0x107u5/BlueBird/actions/workflows/main.yml/badge.svg)](https://github.com/0x107u5/BlueBird/actions/workflows/main.yml)
+[![Licença](https://img.shields.io/github/license/0x107u5/BlueBird)](LICENSE)
+
+</div>
+
+![Página inicial do BlueBird](.github/assets/home.png)
+
+## Sobre
+
+O BlueBird reúne conteúdo de referência para analistas de SOC e profissionais de segurança. Cada nota segue o mesmo formato: um resumo rápido no topo, a explicação do conceito, um exemplo real anonimizado, como buscar e detectar, e as referências.
+
+| Seção | Conteúdo |
+|-------|----------|
+| **SIEM** | Conceitos e guias por plataforma, começando pelo Google SecOps (UDM, YARA-L, ingestão) |
+| **Logs** | Fontes de log do Windows, Linux e rede, e o que olhar em cada uma |
+| **Redes** | Referência rápida de IPv4 e portas |
+| **Blog** | Write-ups, casos investigados e novidades |
+
+## Prévia
+
+| Nota técnica | Nota do Google SecOps |
+|:---:|:---:|
+| ![Nota sobre portas de rede](.github/assets/portas.png) | ![Nota sobre campos chave-valor no UDM](.github/assets/nota-udm.png) |
+
+## Rodando localmente
 
 ### Pré-requisitos
 
-- Git
-- Python
-### Passos
+- [Git](https://git-scm.com/)
+- [Python](https://www.python.org/) 3.11 ou mais recente (o deploy usa 3.12)
 
-1. Clone o repositório:
+### Passo a passo
 
-```bash
-git clone https://github.com/0x107u5/BlueBird.git
-cd BlueBird
-```
-2. Baixar dependências 
-```bash
-pip install -r requirements.txt
-```
+1. Clone o repositório e entre na pasta:
 
-3. Rodar o projeto
+    ```bash
+    git clone https://github.com/0x107u5/BlueBird.git
+    cd BlueBird
+    ```
 
-```bash
-zensical serve
-```
+2. Crie e ative um ambiente virtual (recomendado):
 
-## ✍️ Padrão de escrita
+    ```bash
+    python -m venv .venv
+    source .venv/bin/activate      # Linux e macOS
+    .venv\Scripts\activate         # Windows (PowerShell)
+    ```
 
-Antes de escrever, veja o [guia de estilo](GUIA-DE-ESTILO.md): tom, termos técnicos, formato de nota, admonitions, blocos de código e como anonimizar dados. Há uma nota completa de exemplo em `templates/exemplo-nota.md`.
+3. Instale as dependências:
 
-## ✍️ Como escrever um post no blog
+    ```bash
+    pip install -r requirements.txt
+    ```
 
-1. Copie `templates/post.md` para `docs/blog/posts/`, com um nome como `2026-12-01-meu-post.md`.
-2. Comece com o cabeçalho (front matter):
+4. Suba o servidor local:
 
-```markdown
----
-date: 2026-12-01
-authors:
-  - 0x107u5
-categories:
-  - Write-ups
-tags:
-  - soc
-slug: meu-post
-draft: true   # remova quando quiser publicar
----
+    ```bash
+    zensical serve
+    ```
 
-# Título do post
+5. Abra [http://localhost:8000](http://localhost:8000) no navegador. O site recarrega sozinho a cada arquivo salvo, e posts marcados como rascunho (`draft: true`) aparecem só localmente.
 
-Resumo que aparece na listagem do blog.
+Para gerar a versão estática, igual à publicada, rode `zensical build`. O resultado fica na pasta `site/`.
 
-<!-- more -->
+> [!TIP]
+> Se a porta `8000` estiver ocupada, use `zensical serve -a localhost:8001`.
 
-Resto do conteúdo...
-```
+## Estrutura do projeto
 
-3. Rode `zensical serve` para ver o post (rascunhos aparecem localmente, mas não no site publicado).
-4. Faça o push para `main`: o GitHub Actions publica o site automaticamente.
-
-A listagem, o arquivo por data e as páginas de categorias são gerados sozinhos. Autores ficam em `docs/blog/.authors.yml`.
-
-## 📁 Estrutura
-
-```
-docs/
-├── index.md              # Página inicial
-├── sobre.md
-├── SIEM/                 # Conceitos de SIEM
-│   ├── index.md
-│   └── Google-SecOps/    # UDM, YARA-L, ingestão
-├── Logs/                 # Windows, Linux, rede
-├── Redes/                # IPv4, portas
-└── blog/
-    ├── index.md          # Listagem automática
-    ├── .authors.yml
-    └── posts/            # Um arquivo .md por post
-templates/
-├── post.md               # Modelo de post do blog
-├── pagina.md             # Modelo de nota técnica (página de referência)
-└── exemplo-nota.md       # Nota completa seguindo o guia de estilo
+```text
+.
+├── docs/                 # Conteúdo do site (Markdown)
+│   ├── SIEM/             # Conceitos de SIEM e Google SecOps
+│   ├── Logs/             # Windows, Linux e rede
+│   ├── Redes/            # IPv4 e portas
+│   ├── blog/posts/       # Posts do blog
+│   └── assets/           # Logo e imagens
+├── templates/            # Modelos de nota e de post
+├── GUIA-DE-ESTILO.md     # Padrão de escrita das notas
+└── mkdocs.yml            # Configuração do site e menu
 ```
 
-### Post ou página?
+## Publicação
 
-- **Página** (em `docs/SIEM/`, `docs/Logs/`, ...): conteúdo de referência que você vai atualizar com o tempo, como "Eventos de segurança do Windows".
-- **Post** (em `docs/blog/posts/`): algo datado, como um write-up, um caso investigado ou uma novidade. Use as categorias `SIEM`, `Google SecOps` ou `Logs` para ligar o post ao tema.
+O site é gerado com [Zensical](https://zensical.org) e publicado no GitHub Pages pelo GitHub Actions. Todo push na `main` dispara um novo deploy, e todo pull request roda o build para validar os links.
 
-### Adicionar uma página nova
+## Licença
 
-1. Copie `templates/pagina.md` para a pasta da seção, por exemplo `docs/Logs/sysmon.md`.
-2. Adicione a página no `nav` do `mkdocs.yml`, dentro da seção certa.
-
-### Adicionar uma nova plataforma de SIEM
-
-1. Crie uma pasta em `docs/SIEM/`, por exemplo `docs/SIEM/Splunk/`, com um `index.md`.
-2. Adicione a pasta no `nav` do `mkdocs.yml` e uma linha na tabela de `docs/SIEM/index.md`.
-3. Se quiser, adicione a plataforma em `categories_allowed` no `mkdocs.yml` para usar como categoria do blog.
+Distribuído sob a [licença MIT](LICENSE).
